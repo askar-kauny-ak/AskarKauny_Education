@@ -2969,5 +2969,50 @@
         window.open("https://wa.me/6285212344044?text=" + msg, "_blank");
       }
     </script>
+    <style>
+  /* Biar kolom tidak kepotong */
+  form select, form input, form textarea { width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; min-width: 0 !important; white-space: normal !important; }
+  form select { text-overflow: ellipsis; padding-right: 30px !important; }
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Cari judul A dan B
+  const semuaJudul = [...document.querySelectorAll('h3, h4, strong, p, div')];
+  const judulB = semuaJudul.find(el => el.textContent.includes('B. Pilihan pembelajaran'));
+  if(!judulB) return;
+  // Cari kotak besar yang membungkus Part B - naik 3 level ke atas
+  let kotakB = judulB;
+  for(let i=0;i<4;i++){ if(kotakB.parentElement) kotakB = kotakB.parentElement; }
+  // Cari kotak Part A untuk tempat tombol Selanjutnya
+  const judulA = semuaJudul.find(el => el.textContent.includes('A. Biodata peserta'));
+  let kotakA = judulA;
+  for(let i=0;i<4;i++){ if(kotakA.parentElement) kotakA = kotakA.parentElement; }
+
+  kotakB.style.display = 'none';
+
+  // Tombol Selanjutnya di bawah Part A
+  const btnNext = document.createElement('div');
+  btnNext.style.cssText = 'text-align:right; margin-top:20px;';
+  btnNext.innerHTML = '<button type="button" id="btnKeB" style="background:#043C2B; color:white; border:0; padding:12px 28px; border-radius:999px; font-weight:700; cursor:pointer;">Selanjutnya →</button>';
+  kotakA.after(btnNext);
+
+  // Tombol Kembali di atas Part B
+  const btnBack = document.createElement('div');
+  btnBack.style.cssText = 'display:none; margin-bottom:10px;';
+  btnBack.innerHTML = '<button type="button" id="btnKeA" style="background:white; color:#043C2B; border:1.5px solid #043C2B; padding:10px 22px; border-radius:999px; font-weight:700; cursor:pointer;">← Kembali</button>';
+  kotakB.before(btnBack);
+
+  document.getElementById('btnKeB').onclick = () => {
+    kotakA.style.display = 'none'; btnNext.style.display = 'none';
+    kotakB.style.display = ''; btnBack.style.display = '';
+    window.scrollTo({top: kotakB.offsetTop - 100, behavior: 'smooth'});
+  };
+  document.getElementById('btnKeA').onclick = () => {
+    kotakB.style.display = 'none'; btnBack.style.display = 'none';
+    kotakA.style.display = ''; btnNext.style.display = '';
+    window.scrollTo({top: kotakA.offsetTop - 100, behavior: 'smooth'});
+  };
+});
+</script>
   </body>
 </html>
