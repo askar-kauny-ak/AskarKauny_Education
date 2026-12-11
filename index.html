@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#073f35" />
     <title>
+      <a href="#" onclick="tampilTentang();return false;">Tentang Kita</a>
       Kelas Layanan Askar Kauny | Menghafal Al-Qur’an Semudah Tersenyum
     </title>
     <meta
@@ -2978,5 +2979,32 @@
   .pick, .glass { border: none !important; box-shadow: none !important; }
   hr { display: none !important; }
 </style>
+    <section id="tentangKita" style="display:none;background:#F8F9F5;padding:60px 20px;">
+  <div style="max-width:900px;margin:0 auto;background:#fff;border-radius:20px;padding:40px 30px;">
+    <h2 style="text-align:center;font-size:32px;color:#043C2B">Tentang Kita</h2>
+
+    <h3 style="color:#043C2B;margin-top:30px">1. Latar Belakang Program</h3>
+    <p style="line-height:1.8;text-align:justify">Al-Qur'an merupakan pedoman hidup bagi umat Islam. Namun masih banyak umat Islam yang belum mampu membaca Al-Qur'an dengan baik dan benar sesuai kaidah tajwid. Hal ini disebabkan keterbatasan akses pembelajaran, metode yang kurang menarik, serta kurangnya tenaga pendidik yang kompeten.</p>
+    <p style="line-height:1.8;text-align:justify">Berangkat dari hal tersebut, Askar Kauny Foundation hadir melalui Program Pendidikan Al-Qur'an dengan Metode Kauny. Metode Kauny merupakan metode yang mudah, menyenangkan, dan terstruktur, mulai dari belajar membaca dari dasar, memperbaiki tahsin, memperkuat hafalan, hingga membangun kebiasaan Qur'ani bersama keluarga dan komunitas.</p>
+
+    <h3 style="color:#043C2B;margin-top:30px">2. Visi</h3>
+    <p style="line-height:1.8;text-align:justify">Menjadi lembaga pendidikan Al-Qur'an terdepan yang melahirkan generasi Qur'ani yang berakhlak mulia, cerdas, dan bermanfaat bagi umat.</p>
+
+    <h3 style="color:#043C2B;margin-top:30px">3. Misi</h3>
+    <p style="line-height:1.8">1. Menyelenggarakan pendidikan Al-Qur'an yang berkualitas dan mudah diakses.<br>2. Membina tenaga pendidik Al-Qur'an yang profesional.<br>3. Membangun komunitas Qur'ani yang berdampak berkelanjutan.</p>
+  </div>
+</section>
+
+<script>
+function tampilTentang(){
+  var v = document.getElementById('tentangKita');
+  if(v.style.display === 'none'){
+    v.style.display = 'block';
+    v.scrollIntoView({behavior:'smooth'});
+  } else {
+    v.style.display = 'none';
+  }
+}
+</script>
   </body>
 </html>
