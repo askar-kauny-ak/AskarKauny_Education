@@ -2968,6 +2968,29 @@
           "%0A%0AMohon informasi ketersediaan guru, jadwal, biaya, dan proses pendaftaran. Terima kasih.";
         window.open("https://wa.me/6285212344044?text=" + msg, "_blank");
       }
+          // GURU - TAMPIL 4 DULU, SISANYA SELANJUTNYA
+      (function(){
+        var cards = document.querySelectorAll('.teacherCard');
+        if(!cards.length) return;
+        var perPage = 4, page = 0;
+        var totalPage = Math.ceil(cards.length / perPage);
+        var roster = document.querySelector('.roster');
+        var nav = document.createElement('div');
+        nav.style.cssText = 'display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap';
+        nav.innerHTML = '<button type="button" class="btn" id="btnGuruPrev" style="padding:10px 18px">← Sebelumnya</button><span id="labelGuruPage" style="font-size:13px;font-weight:700"></span><button type="button" class="btn" id="btnGuruNext" style="padding:10px 18px">Selanjutnya →</button>';
+        roster.after(nav);
+        function tampil(){
+          cards.forEach(function(c,i){
+            c.style.display = (i >= page*perPage && i < (page+1)*perPage) ? '' : 'none';
+          });
+          document.getElementById('labelGuruPage').textContent = 'Halaman ' + (page+1) + ' dari ' + totalPage;
+          document.getElementById('btnGuruPrev').disabled = (page===0);
+          document.getElementById('btnGuruNext').disabled = (page===totalPage-1);
+        }
+        document.getElementById('btnGuruPrev').onclick = function(){ if(page>0){ page--; tampil(); } };
+        document.getElementById('btnGuruNext').onclick = function(){ if(page<totalPage-1){ page++; tampil(); } };
+        tampil();
+      })();
     </script>
   <style>
   .pick, .glass { border: none !important; box-shadow: none !important; }
