@@ -2991,6 +2991,7 @@
         document.getElementById('btnGuruNext').onclick = function(){ if(page<totalPage-1){ page++; tampil(); } };
         tampil();
       })();
+    (function(){var c=document.querySelectorAll('.teacherCard'),p=0,n=4,t=Math.ceil(c.length/n),r=document.querySelector('.roster'),d=document.createElement('div');d.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px';d.innerHTML='<button type="button" class="btn" id="bp">← Sebelumnya</button><span id="lp" style="font-size:13px;font-weight:700"></span><button type="button" class="btn" id="bn">Selanjutnya →</button>';r.after(d);function s(){c.forEach(function(e,i){e.style.display=(i>=p*n&&i<(p+1)*n)?'':'none'});document.getElementById('lp').textContent='Halaman '+(p+1)+' dari '+t}document.getElementById('bp').onclick=function(){if(p>0){p--;s()}};document.getElementById('bn').onclick=function(){if(p<t-1){p++;s()}};s()})();
     </script>
   <style>
   .pick, .glass { border: none !important; box-shadow: none !important; }
