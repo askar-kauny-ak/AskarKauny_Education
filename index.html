@@ -10,12 +10,19 @@
   .profil-drop a{ display:block !important; color:#0b6b5a !important; padding:12px 16px; text-decoration:none; border-bottom:1px solid #eee; }
   .profil-drop a:hover{ background:#e6f4f1; }
 </style>
+<style>
+  #lembaga, #manajemen { display:none !important; }
+  #lembaga.tampil, #manajemen.tampil { display:block !important; }
+</style>
 <script>
 function bukaProfil(id){
-  document.getElementById('lembaga').style.display='none';
-  document.getElementById('manajemen').style.display='none';
-  var t=document.getElementById(id);
-  if(t){ t.style.display='block'; t.scrollIntoView({behavior:'smooth'}); }
+  var l = document.getElementById('lembaga');
+  var m = document.getElementById('manajemen');
+  if(l) l.classList.remove('tampil');
+  if(m) m.classList.remove('tampil');
+  var t = document.getElementById(id);
+  if(t){ t.classList.add('tampil'); setTimeout(function(){ t.scrollIntoView({behavior:'smooth'}); }, 50); }
+  return false;
 }
 </script>
     .profil-drop a:hover{ background:#e6f4f1; }
