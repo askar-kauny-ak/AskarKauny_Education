@@ -1,6 +1,26 @@
 <!doctype html>
 <html lang="id">
   <head>
+    <!DOCTYPE html>
+<html>
+<head>
+
+<style>
+  .profil-wrap{ position:relative; display:inline-block; }
+  .profil-btn{ cursor:pointer; color:inherit; font-weight:inherit; padding:0 6px; }
+  .profil-drop{
+    display:none; position:absolute; top:22px; left:0;
+    background:#fff; min-width:180px;
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+    border-radius:8px; overflow:hidden; z-index:999;
+  }
+  .profil-wrap:hover .profil-drop{ display:block; }
+  .profil-drop a{
+    display:block !important; color:#0b6b5a !important;
+    padding:12px 16px; text-decoration:none; border-bottom:1px solid #eee;
+  }
+  .profil-drop a:hover{ background:#e6f4f1; }
+</style>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#073f35" />
@@ -1204,13 +1224,19 @@
             ><small>KELAS LAYANAN PENDIDIKAN</small></span
           ></a
         >
-        <nav class="links" id="links">
-          <a href="#" onclick="tampilTentang();return false;">Profil</a><a href="#layanan">Layanan</a><a href="#metode-kauny">Metode Kauny</a
-          ><a href="#program">Program</a><a href="#segmen">Pilihan Kelas</a
-          ><a href="#paket">Paket</a><a href="#pilih">Pendaftaran</a
-          ><a href="#partnership">Partnership</a><a href="#guru">Profil Guru</a
-          ><a href="#partnership">Partnership & Event</a><a href="#faq">FAQ</a>
-        </nav>
+<nav class="links" id="links">
+  <span class="profil-wrap">
+    <span class="profil-btn">Profil ▼</span>
+    <span class="profil-drop">
+      <a href="#" onclick="tampilTentang();return false;">Lembaga</a>
+      <a href="#manajemen">Manajemen</a>
+    </span>
+  </span><a href="#layanan">Layanan</a><a href="#metode-kauny">Metode Kauny</a
+  ><a href="#program">Program</a><a href="#segmen">Pilihan Kelas</a
+  ><a href="#paket">Paket</a><a href="#pilih">Pendaftaran</a
+  ><a href="#partnership">Partnership</a><a href="#guru">Profil Guru</a
+  ><a href="#partnership">Partnership & Event</a><a href="#faq">FAQ</a>
+</nav>
         <a
           class="btn"
           href="https://wa.me/6285212344044?text=Assalamu%27alaikum%2C%20saya%20ingin%20bertanya%20tentang%20Kelas%20Layanan%20Askar%20Kauny."
