@@ -3075,6 +3075,54 @@ function tampilTentang(){
   }
 }
 </script>
+    <style>
+  .profil-wrap{ position:relative; display:inline-block; }
+  .profil-btn{ cursor:pointer; padding:0 6px; }
+  .profil-drop{ display:none; position:absolute; top:22px; left:0; background:#fff; min-width:180px; box-shadow:0 8px 20px rgba(0,0,0,.2); border-radius:8px; overflow:hidden; z-index:999; }
+  .profil-wrap:hover .profil-drop{ display:block; }
+  .profil-drop a{ display:block !important; color:#0b6b5a !important; padding:12px 16px; text-decoration:none; border-bottom:1px solid #eee; }
+  .profil-drop a:hover{ background:#e6f4f1; }
+</style>
+<script>
+function bukaProfil(id){
+  var a=document.getElementById('isi-lembaga');
+  var b=document.getElementById('isi-manajemen');
+  if(a) a.style.display='none';
+  if(b) b.style.display='none';
+  var t=document.getElementById(id);
+  if(t){ t.style.display='block'; t.scrollIntoView({behavior:'smooth'}); }
+}
+window.addEventListener('load', function(){
+  var semua = document.querySelectorAll('section, div');
+  for(var i=0;i<semua.length;i++){
+    if(semua[i].textContent.indexOf('Komitmen Menebar Cahaya')!==-1){
+      semua[i].id='isi-lembaga';
+      semua[i].style.display='none';
+      break;
+    }
+  }
+  if(!document.getElementById('isi-manajemen')){
+    var m=document.createElement('div');
+    m.id='isi-manajemen';
+    m.style.display='none';
+    m.innerHTML='<h2>Manajemen</h2><p>Struktur Manajemen Askar Kauny Foundation.</p>';
+    var target=document.getElementById('isi-lembaga');
+    if(target) target.after(m);
+  }
+  var links=document.querySelectorAll('#links a');
+  for(var j=0;j<links.length;j++){
+    if(links[j].textContent.trim()==='Profil'){
+      var span=document.createElement('span');
+      span.className='profil-wrap';
+      span.innerHTML='<span class="profil-btn">Profil ▼</span><span class="profil-drop"><a href="#" onclick="bukaProfil(\'isi-lembaga\');return false;">Lembaga</a><a href="#" onclick="bukaProfil(\'isi-manajemen\');return false;">Manajemen</a></span>';
+      links[j].replaceWith(span);
+      break;
+    }
+  }
+});
+</script>
+
+</body>
   </body>
   <!-- ===== PROFIL ASKAR KAUNY - TEMPEL DI DALAM <body> ===== -->
 <style>
