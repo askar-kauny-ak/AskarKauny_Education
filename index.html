@@ -3194,4 +3194,105 @@ window.addEventListener('load', function(){
       <b>Ustadzah Abidah</b><span>Tim Pengajar</span>
     </div>
   </div>
+    <!-- CMS ringan: override konten dari Supabase (gagal dengan anggun) -->
+    <script>
+      (function () {
+        var SB_URL = "https://zkxgcaioiaipygwlsrp.supabase.co";
+        var SB_KEY = "sb_publishable_v_LHyb7yoAlJ7B8CkyHEBA_5XYLgPMn";
+        var HIDDEN_BY_DEFAULT = { guru: 1, admin: 1, tentangKita: 1 };
+
+        function setVisible(sec, on) {
+          if (on) {
+            sec.style.display = "";
+            sec.removeAttribute("aria-hidden");
+          } else {
+            sec.style.display = "none";
+            sec.setAttribute("aria-hidden", "true");
+          }
+        }
+
+        function apply(map) {
+          // visibilitas bagian
+          var secs = document.querySelectorAll("[data-cms-section]");
+          for (var i = 0; i < secs.length; i++) {
+            var sec = secs[i];
+            var name = sec.getAttribute("data-cms-section");
+            var v = map["section." + name + ".visible"];
+            if (typeof v === "boolean") {
+              setVisible(sec, v);
+            } else if (HIDDEN_BY_DEFAULT[name]) {
+              setVisible(sec, false);
+            }
+          }
+          // teks
+          var els = document.querySelectorAll("[data-cms]");
+          for (var j = 0; j < els.length; j++) {
+            var el = els[j];
+            var k = el.getAttribute("data-cms");
+            var val = map[k];
+            if (typeof val === "string" && val.trim() !== "") {
+              el.textContent = val;
+            }
+          }
+          // tautan
+          var links = document.querySelectorAll("[data-cms-href]");
+          for (var m = 0; m < links.length; m++) {
+            var lk = links[m];
+            var hk = lk.getAttribute("data-cms-href");
+            var hv = map[hk];
+            if (typeof hv === "string" && hv.trim() !== "") {
+              lk.setAttribute("href", hv.trim());
+            }
+          }
+          // nomor WhatsApp: tulis ulang semua tautan wa.me ke nomor terbaru
+          var base = "";
+          var waLink = map["contact.wa.link"];
+          if (typeof waLink === "string" && /wa\.me\/\d+/.test(waLink)) {
+            base = waLink.trim().replace(/\/+$/, "");
+          } else if (typeof map["contact.wa"] === "string" && /\d{6,}/.test(map["contact.wa"])) {
+            base = "https://wa.me/" + map["contact.wa"].replace(/\D/g, "");
+          }
+          if (base) {
+            window.AK_WA_BASE = base;
+            var was = document.querySelectorAll('a[href*="wa.me/"]');
+            for (var w = 0; w < was.length; w++) {
+              var h = was[w].getAttribute("href") || "";
+              was[w].setAttribute("href", h.replace(/^https?:\/\/wa\.me\/\d+/, base));
+            }
+          }
+        }
+
+        function normalizeValue(v) {
+          if (v && typeof v === "object" && !Array.isArray(v) && "v" in v) return v.v;
+          return v;
+        }
+
+        try {
+          if (!window.fetch || !SB_URL || !SB_KEY) return;
+          var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 6000) : null;
+          fetch(SB_URL + "/rest/v1/site_content?select=key,value", {
+            method: "GET",
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY },
+            signal: ctrl ? ctrl.signal : undefined,
+            cache: "no-store"
+          })
+            .then(function (r) { return r && r.ok ? r.json() : null; })
+            .then(function (rows) {
+              if (timer) clearTimeout(timer);
+              if (!Array.isArray(rows) || !rows.length) return;
+              var map = {};
+              for (var i = 0; i < rows.length; i++) {
+                var row = rows[i];
+                if (!row || typeof row.key !== "string") continue;
+                var v = normalizeValue(row.value);
+                if (typeof v === "string" || typeof v === "boolean") map[row.key] = v;
+              }
+              apply(map);
+            })
+            .catch(function () { if (timer) clearTimeout(timer); });
+        } catch (e) {}
+      })();
+    </script>
+
 </html>
