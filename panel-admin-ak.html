@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Panel Admin Konten · Askar Kauny</title>
+<style>
+  :root{
+    --g:#073f35; --g2:#0b5a4a; --gold:#e8c879; --ink:#12231e; --muted:#64756d;
+    --line:#dfe7e2; --bg:#f3f6f4; --card:#ffffff; --ok:#0b6b4f; --bad:#b3261e;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  [hidden]{display:none !important}
+  a{color:var(--g2)}
+  .loginWrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(circle at 20% 0%,#0d5a49 0%,#073f35 45%,#04261f 100%)}
+  .loginCard{width:100%;max-width:410px;background:#fff;border-radius:18px;padding:30px 28px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .badge{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--g2);background:#e8f3ee;border-radius:999px;padding:4px 10px;font-weight:700}
+  .loginCard h1{font-size:23px;margin:14px 0 6px;color:var(--g)}
+  .loginCard p.sub{margin:0 0 20px;color:var(--muted);font-size:14px}
+  label.fld{display:block;font-size:13px;font-weight:600;color:#29413a;margin:14px 0 6px}
+  input[type=text],input[type=email],input[type=password],textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;
+    background:#fff;color:var(--ink)}
+  textarea{resize:vertical;min-height:74px;line-height:1.45}
+  input:focus,textarea:focus{outline:2px solid #9ad3bf;outline-offset:1px;border-color:#7cc4ab}
+  .btn{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer;
+    background:var(--g);color:#fff;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:var(--g2)}
+  .btn.gold{background:var(--gold);color:#3a2c05}
+  .btn.gold:hover{background:#f0d693}
+  .btn.ghost{background:#fff;color:var(--g);border:1px solid var(--line)}
+  .btn.ghost:hover{background:#eef5f1}
+  .btn.danger{background:#fff;color:var(--bad);border:1px solid #f0c9c5}
+  .btn.danger:hover{background:#fdf1f0}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+  .btn.block{width:100%;justify-content:center;margin-top:20px;padding:13px 16px}
+  .msg{margin-top:14px;font-size:13.5px;border-radius:10px;padding:10px 12px;display:none}
+  .msg.show{display:block}
+  .msg.ok{background:#e7f5ee;color:var(--ok);border:1px solid #bfe3d2}
+  .msg.err{background:#fdecea;color:var(--bad);border:1px solid #f3c4bf}
+  .msg.info{background:#eef3f1;color:#29413a;border:1px solid var(--line)}
+
+  /* App */
+  .topbar{position:sticky;top:0;z-index:30;background:var(--g);color:#fff;
+    box-shadow:0 6px 20px rgba(4,40,32,.25)}
+  .topbar .inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .topbar .brand{display:flex;flex-direction:column;line-height:1.2;margin-right:auto}
+  .topbar .brand b{font-size:15px;letter-spacing:.02em}
+  .topbar .brand span{font-size:11.5px;color:#a9c4b7}
+  .topbar .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .topbar .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+  .topbar .btn.ghost:hover{background:rgba(255,255,255,.2)}
+  .topbar .btn.gold{color:#3a2c05}
+  .toolbar{max-width:1180px;margin:0 auto;padding:14px 18px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .toolbar .search{flex:1;min-width:220px;max-width:420px}
+  .pill{font-size:12.5px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .pill.dirty{background:#fff6df;border-color:#f0d99f;color:#7a5b10}
+  .layout{max-width:1180px;margin:0 auto;padding:16px 18px 120px;display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}.sidenav{display:none}}
+  .sidenav{position:sticky;top:78px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;max-height:calc(100vh - 100px);overflow:auto}
+  .sidenav a{display:block;padding:8px 10px;border-radius:9px;text-decoration:none;color:#29413a;font-size:13px}
+  .sidenav a:hover{background:#eef5f1}
+  .sidenav .count{margin-left:6px;font-size:11px;color:var(--muted)}
+  .group{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:18px;overflow:hidden}
+  .groupHead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .groupHead h2{margin:0;font-size:17px;color:var(--g)}
+  .groupHead small{color:var(--muted);font-size:12.5px}
+  .groupBody{padding:8px 20px 18px;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  @media (max-width:700px){.groupBody{grid-template-columns:1fr}}
+  .field{min-width:0}
+  .field.wide{grid-column:1 / -1}
+  .field .lbl{font-size:13px;font-weight:600;color:#29413a;margin-bottom:4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .field .key{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;color:#8a9a93;font-weight:400;word-break:break-all;text-align:right}
+  .field .hint{font-size:11.5px;color:#8a9a93;margin-top:3px}
+  /* switch */
+  .switchRow{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fbfdfc}
+  .switchRow .txt b{display:block;font-size:13.5px}
+  .switchRow .txt span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:#8a9a93}
+  .switch{position:relative;display:inline-block;width:46px;height:26px;flex:0 0 auto}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;cursor:pointer;inset:0;background:#c9d6d1;border-radius:999px;transition:.18s}
+  .slider:before{content:"";position:absolute;height:20px;width:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .switch input:checked + .slider{background:var(--g2)}
+  .switch input:checked + .slider:before{transform:translateX(20px)}
+  .switch input:focus-visible + .slider{outline:2px solid #7cc4ab;outline-offset:2px}
+  .field.changed input[type=text],.field.changed textarea{border-color:#e2b84f;background:#fffdf5}
+  .field.changed .lbl::after{content:" •";color:#c08a12}
+  .note{font-size:13px;color:#4b5f57;background:#f3f8f6;border:1px solid #d9e9e2;border-radius:10px;padding:10px 12px;margin:0 0 6px;grid-column:1/-1}
+  .empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted)}
+  .savebar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+    backdrop-filter:blur(6px);box-shadow:0 -8px 24px rgba(4,40,32,.08)}
+  .savebar .inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .savebar .status{font-size:13px;color:var(--muted);flex:1;min-width:180px}
+  .savebar .status.ok{color:var(--ok);font-weight:600}
+  .savebar .status.err{color:var(--bad);font-weight:600}
+  .loading{max-width:1180px;margin:30px auto;padding:0 18px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ===== Tampilan login (satu-satunya yang tampil tanpa autentikasi) ===== -->
+<div class="loginWrap" id="loginView">
+  <div class="loginCard">
+    <span class="badge">Askar Kauny · Area Internal</span>
+    <h1>Panel Admin Konten</h1>
+    <p class="sub">Masuk dengan email dan password admin Supabase untuk mengedit konten situs.</p>
+    <form id="loginForm" autocomplete="on">
+      <label class="fld" for="loginEmail">Email admin</label>
+      <input id="loginEmail" type="email" required autocomplete="username" placeholder="nama@contoh.com">
+      <label class="fld" for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••">
+      <button class="btn block" type="submit" id="loginBtn">Masuk</button>
+    </form>
+    <div class="msg" id="loginMsg" role="status"></div>
+    <p class="sub" style="margin:16px 0 0;font-size:12px">Halaman ini tidak terindeks mesin pencari dan tidak ditautkan dari situs publik.</p>
+  </div>
+</div>
+
+<!-- ===== Aplikasi admin (tersembunyi sampai login berhasil) ===== -->
+<div id="appView" hidden>
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <b>Panel Admin Konten · Askar Kauny</b>
+        <span id="whoami">—</span>
+      </div>
+      <div class="actions">
+        <a class="btn ghost" href="index.html" target="_blank" rel="noopener">Pratinjau situs (index.html)</a>
+        <a class="btn ghost" href="https://askar-kauny-ak.github.io/AskarKauny_Education/" target="_blank" rel="noopener">Situs publik ↗</a>
+        <button class="btn gold" type="button" id="reloadBtn">Muat ulang</button>
+        <button class="btn danger" type="button" id="logoutBtn" style="background:#fff">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <input type="text" id="searchBox" placeholder="Cari field… (mis. hero, harga, whatsapp, faq)" aria-label="Cari field">
+    </div>
+    <span class="pill" id="countPill">Memuat konten…</span>
+  </div>
+
+  <div class="layout">
+    <nav class="sidenav" id="sideNav" aria-label="Bagian situs"></nav>
+    <div id="formArea">
+      <div class="loading" id="loadingMsg">Memuat konten dari Supabase…</div>
+    </div>
+  </div>
+
+  <div class="savebar">
+    <div class="inner">
+      <div class="status" id="saveStatus">Perubahan belum disimpan akan tampil di sini.</div>
+      <button class="btn ghost" type="button" id="resetBtn">Batalkan perubahan</button>
+      <button class="btn" type="button" id="saveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SB_URL = "https://dnsxjvdyitcmaqqskjer.supabase.co";
+  var SB_KEY = "sb_publishable_Vvg5tO6miFbrWNEyIQSEnw_LiOgt2NL";
+  var TOKEN_KEY = "ak_admin_token";
+  var EMAIL_KEY = "ak_admin_email";
+  var FIELDS = [{"key":"hero.title","group":"Hero","label":"Judul utama (H1)","type":"text","default":"Temukan Kembali Jalan Pulang Bersama Al-Qur'an"},{"key":"hero.subtitle","group":"Hero","label":"Subjudul","type":"textarea","default":"Dari belajar membaca dari dasar, memperbaiki tahsin, menambah dan memeperkuat hafalan hingga membangun kebiasan Al-Qur'an bersama keluarga, Pilih fokus, bentuk kelas, dan cara belajar yang tepat."},{"key":"hero.cta1.label","group":"Hero","label":"Tombol CTA 1 — teks","type":"text","default":"Temukan Kelas Saya →"},{"key":"hero.cta1.link","group":"Hero","label":"Tombol CTA 1 — tautan","type":"url","default":"#"},{"key":"hero.cta2.label","group":"Hero","label":"Tombol CTA 2 — teks","type":"text","default":"Konsultasi WhatsApp"},{"key":"hero.cta2.link","group":"Hero","label":"Tombol CTA 2 — tautan","type":"url","default":"#"},{"key":"hero.pick.title","group":"Hero","label":"Judul blok pilihan","type":"text","default":"Empat hal yang bisa Anda tentukan"},{"key":"hero.pick1.title","group":"Hero","label":"Pilihan 1 — judul","type":"text","default":"Apa yang ingin dipelajari?"},{"key":"hero.pick1.desc","group":"Hero","label":"Pilihan 1 — keterangan","type":"text","default":"Basic Qur’an · Tahsin · Tahfidz · Tilawah"},{"key":"hero.pick2.title","group":"Hero","label":"Pilihan 2 — judul","type":"text","default":"Bagaimana ingin belajar?"},{"key":"hero.pick2.desc","group":"Hero","label":"Pilihan 2 — keterangan","type":"text","default":"Private · Group · Family · Community · Intensive"},{"key":"hero.pick3.title","group":"Hero","label":"Pilihan 3 — judul","type":"text","default":"Di mana belajar?"},{"key":"hero.pick3.desc","group":"Hero","label":"Pilihan 3 — keterangan","type":"text","default":"Online atau offline sesuai jangkauan"},{"key":"hero.pick4.title","group":"Hero","label":"Pilihan 4 — judul","type":"text","default":"Skema akses apa?"},{"key":"hero.pick4.desc","group":"Hero","label":"Pilihan 4 — keterangan","type":"text","default":"Commercial atau Social / Subsidy"},{"key":"hero.note","group":"Hero","label":"Catatan kecil di bawah hero","type":"textarea","default":"Menghafal Al-Qur'an Semudah Tersenyum • Online dan offline sesuai ketersediaan."},{"key":"contact.wa.display","group":"Kontak & Footer","label":"Nomor WhatsApp — tampilan teks","type":"text","default":"0852-1234-4044"},{"key":"header.cta.label","group":"Header","label":"Tombol header — teks","type":"text","default":"Hubungi Pendidikan ↗"},{"key":"header.cta.link","group":"Header","label":"Tombol header — tautan","type":"url","default":"header.cta.link"},{"key":"section.layanan.kicker","group":"Layanan","label":"Label kecil (kicker)","type":"text","default":"Arsitektur layanan"},{"key":"section.layanan.title","group":"Layanan","label":"Judul bagian","type":"text","default":"Satu Program, Empat Pilihan."},{"key":"section.layanan.desc","group":"Layanan","label":"Deskripsi bagian","type":"textarea","default":"Fokus pembelajaran tidak dicampur dengan bentuk kelas. Peserta dapat memilih kebutuhan belajar tanpa bingung dengan format layanan."},{"key":"section.layanan.card1.n","group":"Layanan","label":"Kartu 1 — nomor/label","type":"text","default":"01 / FOKUS BELAJAR"},{"key":"section.layanan.card1.title","group":"Layanan","label":"Kartu 1 — judul","type":"text","default":"Materi yang dipelajari"},{"key":"section.layanan.card1.desc","group":"Layanan","label":"Kartu 1 — deskripsi","type":"text","default":"Kompetensi Al-Qur’an yang ingin dibangun."},{"key":"section.layanan.card2.n","group":"Layanan","label":"Kartu 2 — nomor/label","type":"text","default":"02 / BENTUK LAYANAN"},{"key":"section.layanan.card2.title","group":"Layanan","label":"Kartu 2 — judul","type":"text","default":"Format kelas"},{"key":"section.layanan.card2.desc","group":"Layanan","label":"Kartu 2 — deskripsi","type":"text","default":"Dengan siapa dan dalam pola apa belajar."},{"key":"section.layanan.card3.n","group":"Layanan","label":"Kartu 3 — nomor/label","type":"text","default":"03 / METODE"},{"key":"section.layanan.card3.title","group":"Layanan","label":"Kartu 3 — judul","type":"text","default":"Cara penyelenggaraan"},{"key":"section.layanan.card3.desc","group":"Layanan","label":"Kartu 3 — deskripsi","type":"text","default":"Menyesuaikan kebutuhan dan ketersediaan guru."},{"key":"section.layanan.card4.n","group":"Layanan","label":"Kartu 4 — nomor/label","type":"text","default":"04 / PENDANAAN"},{"key":"section.layanan.card4.title","group":"Layanan","label":"Kartu 4 — judul","type":"text","default":"Skema akses"},{"key":"section.layanan.card4.desc","group":"Layanan","label":"Kartu 4 — deskripsi","type":"text","default":"Menjaga keberlanjutan sekaligus membuka akses."},{"key":"section.metode.kicker","group":"Metode Kauny","label":"Label kecil (kicker)","type":"text","default":"Metode utama Askar Kauny"},{"key":"section.metode.title","group":"Metode Kauny","label":"Judul bagian","type":"text","default":"Menghafal Al-Qur’an Semudah Tersenyum"},{"key":"section.metode.desc","group":"Metode Kauny","label":"Deskripsi bagian","type":"textarea","default":"Metode Kauny mengajak peserta menghafal dengan pendekatan yang menyenangkan dan bermakna, menghubungkan ayat dengan pemahaman, visualisasi, serta gerakan tangan sebagai alat bantu mengingat."},{"key":"section.metode.cta.label","group":"Metode Kauny","label":"Tombol CTA — teks","type":"text","default":"Temukan program belajar"},{"key":"section.metode.step1.title","group":"Metode Kauny","label":"Langkah 1 — judul","type":"text","default":"01 · Memahami makna"},{"key":"section.metode.step1.desc","group":"Metode Kauny","label":"Langkah 1 — keterangan","type":"text","default":"Mengenali arti dan pesan ayat agar hafalan tidak berhenti pada bunyi."},{"key":"section.metode.step2.title","group":"Metode Kauny","label":"Langkah 2 — judul","type":"text","default":"02 · Visualisasi"},{"key":"section.metode.step2.desc","group":"Metode Kauny","label":"Langkah 2 — keterangan","type":"text","default":"Menggunakan gambaran atau asosiasi makna untuk membantu proses mengingat."},{"key":"section.metode.step3.title","group":"Metode Kauny","label":"Langkah 3 — judul","type":"text","default":"03 · Gerakan tangan"},{"key":"section.metode.step3.desc","group":"Metode Kauny","label":"Langkah 3 — keterangan","type":"text","default":"Gerakan sederhana menjadi penguat memori sesuai panduan metode."},{"key":"section.metode.step4.title","group":"Metode Kauny","label":"Langkah 4 — judul","type":"text","default":"04 · Pengulangan terarah"},{"key":"section.metode.step4.desc","group":"Metode Kauny","label":"Langkah 4 — keterangan","type":"text","default":"Talqin, pengulangan, dan murajaah untuk menjaga ketepatan serta retensi hafalan."},{"key":"section.program.kicker","group":"Program","label":"Label kecil (kicker)","type":"text","default":"Program pembelajaran"},{"key":"section.program.title","group":"Program","label":"Judul bagian","type":"text","default":"Mulai dari kebutuhan, berkembang menuju kemampuan."},{"key":"section.program.desc","group":"Program","label":"Deskripsi bagian","type":"textarea","default":"Penempatan materi dan target akhir ditentukan setelah konsultasi atau asesmen awal."},{"key":"section.program.p1.tag","group":"Program","label":"Program 1 — label","type":"text","default":"Mulai dari dasar"},{"key":"section.program.p1.title","group":"Program","label":"Program 1 — judul","type":"text","default":"Basic Qur’an"},{"key":"section.program.p1.desc","group":"Program","label":"Program 1 — deskripsi","type":"textarea","default":"Untuk peserta yang belum lancar membaca atau ingin memulai kembali dari fondasi."},{"key":"section.program.p2.tag","group":"Program","label":"Program 2 — label","type":"text","default":"Perbaikan bacaan"},{"key":"section.program.p2.title","group":"Program","label":"Program 2 — judul","type":"text","default":"Tahsin Al-Qur’an"},{"key":"section.program.p2.desc","group":"Program","label":"Program 2 — deskripsi","type":"textarea","default":"Untuk peserta yang ingin memperbaiki kualitas bacaan secara bertahap."},{"key":"section.program.p3.tag","group":"Program","label":"Program 3 — label","type":"text","default":"Hafalan & murajaah"},{"key":"section.program.p3.title","group":"Program","label":"Program 3 — judul","type":"text","default":"Tahfidz Al-Qur’an"},{"key":"section.program.p3.desc","group":"Program","label":"Program 3 — deskripsi","type":"textarea","default":"Untuk peserta yang ingin memulai, menambah, menjaga, atau memperkuat hafalan."},{"key":"section.program.p4.tag","group":"Program","label":"Program 4 — label","type":"text","default":"Kelancaran & tartil"},{"key":"section.program.p4.title","group":"Program","label":"Program 4 — judul","type":"text","default":"Tilawah Al-Qur’an"},{"key":"section.program.p4.desc","group":"Program","label":"Program 4 — deskripsi","type":"textarea","default":"Untuk peserta yang ingin meningkatkan kelancaran, tartil, dan kualitas membaca."},{"key":"section.pilih.kicker","group":"Pendaftaran","label":"Label kecil (kicker)","type":"text","default":"Pendaftaran & konsultasi kelas"},{"key":"section.pilih.title","group":"Pendaftaran","label":"Judul bagian","type":"text","default":"Daftar dan pilih kebutuhan belajar."},{"key":"section.pilih.desc","group":"Pendaftaran","label":"Deskripsi bagian","type":"textarea","default":"Semua data cukup diisi satu kali. Tim Pendidikan akan memeriksa pilihan kelas dan mengonfirmasi guru, jadwal, serta biaya."},{"key":"section.pilih.intro.kicker","group":"Pendaftaran","label":"Pengantar — label kecil","type":"text","default":"YOUR QUR’AN LEARNING JOURNEY"},{"key":"section.pilih.intro.title","group":"Pendaftaran","label":"Pengantar — judul","type":"text","default":"Belajar dengan pilihan yang lebih tepat."},{"key":"section.pilih.intro.desc","group":"Pendaftaran","label":"Pengantar — deskripsi","type":"textarea","default":"Isi biodata peserta dan kebutuhan pembelajaran dalam satu formulir terpadu."},{"key":"section.pilih.formA.title","group":"Pendaftaran","label":"Judul bagian A formulir","type":"text","default":"A. Biodata peserta"},{"key":"section.pilih.formB.title","group":"Pendaftaran","label":"Judul bagian B formulir","type":"text","default":"B. Pilihan pembelajaran"},{"key":"section.pilih.submit.label","group":"Pendaftaran","label":"Tombol kirim formulir","type":"text","default":"Kirim pendaftaran & konsultasi via WhatsApp ↗"},{"key":"section.segmen.kicker","group":"Segmen","label":"Label kecil (kicker)","type":"text","default":"Segmentasi peserta"},{"key":"section.segmen.title","group":"Segmen","label":"Judul bagian","type":"text","default":"Program untuk setiap tahap perjalanan."},{"key":"section.segmen.desc","group":"Segmen","label":"Deskripsi bagian","type":"textarea","default":"Rekomendasi program disesuaikan dengan kebutuhan tiap segmen, bukan satu paket untuk semua."},{"key":"section.segmen.s1.title","group":"Segmen","label":"Segmen 1 — judul","type":"text","default":"Kids · 4–7 tahun"},{"key":"section.segmen.s1.desc","group":"Segmen","label":"Segmen 1 — deskripsi","type":"textarea","default":"Belajar membaca dengan menyenangkan: Iqra, pengenalan huruf, tahsin dasar."},{"key":"section.segmen.s2.title","group":"Segmen","label":"Segmen 2 — judul","type":"text","default":"Junior · 8–12 tahun"},{"key":"section.segmen.s2.desc","group":"Segmen","label":"Segmen 2 — deskripsi","type":"textarea","default":"Lancar membaca dan mulai menghafal: tahsin, tahfidz, Juz 30 sesuai kemampuan."},{"key":"section.segmen.s3.title","group":"Segmen","label":"Segmen 3 — judul","type":"text","default":"Teens · 13–18 tahun"},{"key":"section.segmen.s3.desc","group":"Segmen","label":"Segmen 3 — deskripsi","type":"textarea","default":"Perbaikan bacaan, penguatan hafalan, dan murajaah terarah."},{"key":"section.segmen.s4.title","group":"Segmen","label":"Segmen 4 — judul","type":"text","default":"Generation+ · 19–30 tahun"},{"key":"section.segmen.s4.desc","group":"Segmen","label":"Segmen 4 — deskripsi","type":"textarea","default":"Membangun rutinitas belajar: tahsin, tilawah, dan tahfidz."},{"key":"section.segmen.s5.title","group":"Segmen","label":"Segmen 5 — judul","type":"text","default":"Parents · 30+"},{"key":"section.segmen.s5.desc","group":"Segmen","label":"Segmen 5 — deskripsi","type":"textarea","default":"Belajar dari dasar atau memperbaiki bacaan: tahsin dewasa dan tilawah."},{"key":"section.segmen.s6.title","group":"Segmen","label":"Segmen 6 — judul","type":"text","default":"Family"},{"key":"section.segmen.s6.desc","group":"Segmen","label":"Segmen 6 — deskripsi","type":"textarea","default":"Membangun kebiasaan Qur’ani bersama anggota keluarga."},{"key":"section.segmen.s7.title","group":"Segmen","label":"Segmen 7 — judul","type":"text","default":"Komunitas"},{"key":"section.segmen.s7.desc","group":"Segmen","label":"Segmen 7 — deskripsi","type":"textarea","default":"Pembelajaran kolektif dan terjadwal melalui Community Qur’an Class."},{"key":"section.segmen.s8.title","group":"Segmen","label":"Segmen 8 — judul","type":"text","default":"Lembaga"},{"key":"section.segmen.s8.desc","group":"Segmen","label":"Segmen 8 — deskripsi","type":"textarea","default":"Program pembelajaran yang dirancang bersama sesuai kebutuhan lembaga."},{"key":"section.paket.kicker","group":"Paket & Harga","label":"Label kecil (kicker)","type":"text","default":"Pilihan kelas & biaya"},{"key":"section.paket.title","group":"Paket & Harga","label":"Judul bagian","type":"text","default":"Pilih kelas yang sesuai kebutuhan."},{"key":"section.paket.desc","group":"Paket & Harga","label":"Deskripsi bagian","type":"textarea","default":"Skema, frekuensi, durasi, dan Infak Program akan terlihat setelah Anda membuka jenis kelas yang diminati. Seluruh nominal di bawah berstatus harga usulan dan perlu disahkan sebelum dipublikasikan sebagai Infak Program resmi."},{"key":"section.paket.p1.title","group":"Paket & Harga","label":"Kelas Privat — nama","type":"text","default":"Kelas Privat"},{"key":"section.paket.p1.subtitle","group":"Paket & Harga","label":"Kelas Privat — subjudul","type":"text","default":"1 guru · 1 peserta · personal dan fleksibel"},{"key":"section.paket.p1.desc","group":"Paket & Harga","label":"Kelas Privat — deskripsi","type":"textarea","default":"Pembelajaran personal berdasarkan hasil asesmen, dengan materi dan target yang mengikuti kebutuhan peserta."},{"key":"section.paket.p1.price1","group":"Paket & Harga","label":"Kelas Privat — harga baris 1","type":"text","default":"Rp350.000–Rp450.000"},{"key":"section.paket.p1.price2","group":"Paket & Harga","label":"Kelas Privat — harga baris 2","type":"text","default":"Rp650.000–Rp800.000"},{"key":"section.paket.p1.price3","group":"Paket & Harga","label":"Kelas Privat — harga baris 3","type":"text","default":"Rp900.000–Rp1.100.000"},{"key":"section.paket.p2.title","group":"Paket & Harga","label":"Kelas Intensif — nama","type":"text","default":"Kelas Intensif"},{"key":"section.paket.p2.subtitle","group":"Paket & Harga","label":"Kelas Intensif — subjudul","type":"text","default":"Kelompok kecil · 1–5 peserta · target terarah"},{"key":"section.paket.p2.desc","group":"Paket & Harga","label":"Kelas Intensif — deskripsi","type":"textarea","default":"Kelas kelompok kecil dengan pendampingan intensif dan target belajar yang disepakati bersama."},{"key":"section.paket.p2.price1","group":"Paket & Harga","label":"Kelas Intensif — harga baris 1","type":"text","default":"Rp500.000–Rp650.000"},{"key":"section.paket.p2.price2","group":"Paket & Harga","label":"Kelas Intensif — harga baris 2","type":"text","default":"Rp500.000–Rp850.000"},{"key":"section.paket.p3.title","group":"Paket & Harga","label":"Kelas Reguler — nama","type":"text","default":"Kelas Reguler"},{"key":"section.paket.p3.subtitle","group":"Paket & Harga","label":"Kelas Reguler — subjudul","type":"text","default":"Kelompok 6–15 peserta · belajar terstruktur"},{"key":"section.paket.p3.desc","group":"Paket & Harga","label":"Kelas Reguler — deskripsi","type":"textarea","default":"Pembelajaran berkelompok dengan materi dan evaluasi yang disesuaikan dengan usia serta kemampuan peserta."},{"key":"section.paket.p3.price1","group":"Paket & Harga","label":"Kelas Reguler — harga baris 1","type":"text","default":"Rp150.000–Rp250.000"},{"key":"section.paket.p3.price2","group":"Paket & Harga","label":"Kelas Reguler — harga baris 2","type":"text","default":"Rp200.000–Rp300.000"},{"key":"section.paket.p3.price3","group":"Paket & Harga","label":"Kelas Reguler — harga baris 3","type":"text","default":"Rp200.000–Rp300.000"},{"key":"section.paket.p3.price4","group":"Paket & Harga","label":"Kelas Reguler — harga baris 4","type":"text","default":"Rp250.000–Rp350.000"},{"key":"section.paket.p4.title","group":"Paket & Harga","label":"Kelas Family — nama","type":"text","default":"Family Class"},{"key":"section.paket.p4.subtitle","group":"Paket & Harga","label":"Kelas Family — subjudul","type":"text","default":"Satu keluarga · membangun kebiasaan Qur’ani bersama"},{"key":"section.paket.p4.desc","group":"Paket & Harga","label":"Kelas Family — deskripsi","type":"textarea","default":"Pembelajaran bersama orang tua dan anak atau anggota keluarga, disertai praktik dan pembiasaan Qur’ani di rumah."},{"key":"section.paket.p4.price1","group":"Paket & Harga","label":"Kelas Family — harga baris 1","type":"text","default":"Rp250.000–Rp350.000 / keluarga"},{"key":"section.paket.p4.price2","group":"Paket & Harga","label":"Kelas Family — harga baris 2","type":"text","default":"Rp150.000–Rp200.000 / orang"},{"key":"section.paket.footnote","group":"Paket & Harga","label":"Catatan harga (footnote)","type":"textarea","default":"Catatan: harga merupakan rentang usulan dari dokumen skema kelas, bukan Infak Program final. Ketersediaan kelas, guru, jadwal, wilayah layanan, dan ketentuan subsidi dikonfirmasi oleh Tim Pendidikan."},{"key":"section.partnership.kicker","group":"Partnership","label":"Label kecil (kicker)","type":"text","default":"Partnership & event"},{"key":"section.partnership.title","group":"Partnership","label":"Judul bagian","type":"text","default":"Program Qur’ani untuk sekolah, kantor, dan komunitas."},{"key":"section.partnership.desc","group":"Partnership","label":"Deskripsi bagian","type":"textarea","default":"Askar Kauny membuka kolaborasi program pendidikan dan event Islami yang dapat disesuaikan dengan kebutuhan lembaga, kalender kegiatan, serta karakter peserta."},{"key":"section.partnership.c1.tag","group":"Partnership","label":"Kartu 1 — label","type":"text","default":"KORPORASI & KANTOR"},{"key":"section.partnership.c1.title","group":"Partnership","label":"Kartu 1 — judul","type":"text","default":"Qur’an Goes to Office"},{"key":"section.partnership.c1.desc","group":"Partnership","label":"Kartu 1 — deskripsi","type":"textarea","default":"Program pembelajaran Al-Qur’an bagi karyawan untuk membangun ruang belajar spiritual di lingkungan kerja."},{"key":"section.partnership.c1.cta","group":"Partnership","label":"Kartu 1 — tombol teks","type":"text","default":"Diskusikan kemitraan"},{"key":"section.partnership.c1.link","group":"Partnership","label":"Kartu 1 — tombol tautan","type":"url","default":"section.partnership.c1.link"},{"key":"section.partnership.c2.tag","group":"Partnership","label":"Kartu 2 — label","type":"text","default":"SEKOLAH & LEMBAGA"},{"key":"section.partnership.c2.title","group":"Partnership","label":"Kartu 2 — judul","type":"text","default":"Qur’an Goes to School"},{"key":"section.partnership.c2.desc","group":"Partnership","label":"Kartu 2 — deskripsi","type":"textarea","default":"Pendampingan pembelajaran Al-Qur’an dan studi Islam yang disusun sesuai jenjang serta kebutuhan sekolah."},{"key":"section.partnership.c2.cta","group":"Partnership","label":"Kartu 2 — tombol teks","type":"text","default":"Ajukan kerja sama"},{"key":"section.partnership.c2.link","group":"Partnership","label":"Kartu 2 — tombol tautan","type":"url","default":"section.partnership.c2.link"},{"key":"section.partnership.c3.tag","group":"Partnership","label":"Kartu 3 — label","type":"text","default":"EVENT & KOMUNITAS"},{"key":"section.partnership.c3.title","group":"Partnership","label":"Kartu 3 — judul","type":"text","default":"Islamic Event & Qur’an Camp"},{"key":"section.partnership.c3.desc","group":"Partnership","label":"Kartu 3 — deskripsi","type":"textarea","default":"Pengalaman belajar tematik yang menghidupkan suasana kebersamaan dan kecintaan kepada Al-Qur’an."},{"key":"section.partnership.c3.cta","group":"Partnership","label":"Kartu 3 — tombol teks","type":"text","default":"Rancang event bersama"},{"key":"section.partnership.c3.link","group":"Partnership","label":"Kartu 3 — tombol tautan","type":"url","default":"section.partnership.c3.link"},{"key":"section.partnership.note","group":"Partnership","label":"Catatan bawah","type":"textarea","default":"Catatan: nama program, silabus, durasi, jumlah pertemuan, wilayah layanan offline, dan ketersediaan mentor ditetapkan melalui asesmen kebutuhan serta kesepakatan kerja sama."},{"key":"section.guru.kicker","group":"Pengajar","label":"Label kecil (kicker)","type":"text","default":"Pengajar Askar Kauny"},{"key":"section.guru.title","group":"Pengajar","label":"Judul bagian","type":"text","default":"Guru yang selalu mendampingi perjalanan bersama Al-Quran."},{"key":"section.alur.kicker","group":"Alur Layanan","label":"Label kecil (kicker)","type":"text","default":"Pengalaman layanan"},{"key":"section.alur.title","group":"Alur Layanan","label":"Judul bagian","type":"text","default":"Alur layanan yang jelas dari awal."},{"key":"section.alur.desc","group":"Alur Layanan","label":"Deskripsi bagian","type":"textarea","default":"Peserta didampingi sejak konsultasi sampai evaluasi belajar."},{"key":"section.alur.step1.title","group":"Alur Layanan","label":"Tahap 1 — judul","type":"text","default":"01 · Konsultasi"},{"key":"section.alur.step1.desc","group":"Alur Layanan","label":"Tahap 1 — keterangan","type":"text","default":"Ceritakan usia, kemampuan awal, tujuan, dan preferensi."},{"key":"section.alur.step2.title","group":"Alur Layanan","label":"Tahap 2 — judul","type":"text","default":"02 · Pemetaan"},{"key":"section.alur.step2.desc","group":"Alur Layanan","label":"Tahap 2 — keterangan","type":"text","default":"Tim memetakan fokus, bentuk kelas, metode, dan skema."},{"key":"section.alur.step3.title","group":"Alur Layanan","label":"Tahap 3 — judul","type":"text","default":"03 · Rekomendasi"},{"key":"section.alur.step3.desc","group":"Alur Layanan","label":"Tahap 3 — keterangan","type":"text","default":"Guru, jadwal, frekuensi, biaya, dan ketentuan dikonfirmasi."},{"key":"section.alur.step4.title","group":"Alur Layanan","label":"Tahap 4 — judul","type":"text","default":"04 · Pendaftaran"},{"key":"section.alur.step4.desc","group":"Alur Layanan","label":"Tahap 4 — keterangan","type":"text","default":"Pengisian data, administrasi, dan penjadwalan."},{"key":"section.alur.step5.title","group":"Alur Layanan","label":"Tahap 5 — judul","type":"text","default":"05 · Pembelajaran"},{"key":"section.alur.step5.desc","group":"Alur Layanan","label":"Tahap 5 — keterangan","type":"text","default":"Sesi berjalan sesuai kesepakatan dan rencana belajar."},{"key":"section.alur.step6.title","group":"Alur Layanan","label":"Tahap 6 — judul","type":"text","default":"06 · Evaluasi"},{"key":"section.alur.step6.desc","group":"Alur Layanan","label":"Tahap 6 — keterangan","type":"text","default":"Perkembangan dipantau dan umpan balik disampaikan."},{"key":"section.alur.step7.title","group":"Alur Layanan","label":"Tahap 7 — judul","type":"text","default":"07 · Pengembangan"},{"key":"section.alur.step7.desc","group":"Alur Layanan","label":"Tahap 7 — keterangan","type":"text","default":"Target diperbarui sesuai hasil dan kebutuhan peserta."},{"key":"section.alur.step8.title","group":"Alur Layanan","label":"Tahap 8 — judul","type":"text","default":"08 · Layanan lanjutan"},{"key":"section.alur.step8.desc","group":"Alur Layanan","label":"Tahap 8 — keterangan","type":"text","default":"Perpanjangan atau perubahan kelas dikoordinasikan."},{"key":"section.faq.kicker","group":"FAQ","label":"Label kecil (kicker)","type":"text","default":"Pertanyaan Umum"},{"key":"section.faq.title","group":"FAQ","label":"Judul bagian","type":"text","default":"Yang sering ingin diketahui."},{"key":"section.faq.q1.q","group":"FAQ","label":"Pertanyaan 1","type":"text","default":"Apakah tahsin, tahfidz, dan private merupakan jenis kelas yang sama?"},{"key":"section.faq.q1.a","group":"FAQ","label":"Jawaban 1","type":"textarea","default":"Tidak. Tahsin, tahfidz, tilawah, dan basic Qur’an adalah fokus pembelajaran. Private, group, family, community, dan intensive adalah bentuk layanan. Satu fokus belajar dapat diselenggarakan dalam beberapa bentuk kelas sesuai ketersediaan."},{"key":"section.faq.q2.q","group":"FAQ","label":"Pertanyaan 2","type":"text","default":"Apakah kelas tersedia Online dan Offline?"},{"key":"section.faq.q2.a","group":"FAQ","label":"Jawaban 2","type":"textarea","default":"Metode dapat berupa online atau offline. Ketersediaan ditentukan berdasarkan lokasi, kebutuhan peserta, jadwal, dan jangkauan guru."},{"key":"section.faq.q3.q","group":"FAQ","label":"Pertanyaan 3","type":"text","default":"Apakah pemula yang belum bisa membaca Al-Qur’an boleh mendaftar?"},{"key":"section.faq.q3.a","group":"FAQ","label":"Jawaban 3","type":"textarea","default":"Boleh berkonsultasi untuk Basic Qur’an. Materi dimulai dari kemampuan awal peserta."},{"key":"section.faq.q4.q","group":"FAQ","label":"Pertanyaan 4","type":"text","default":"Apakah tersedia program subsidi?"},{"key":"section.faq.q4.a","group":"FAQ","label":"Jawaban 4","type":"textarea","default":"Terdapat skema Social/Subsidy untuk membuka akses bagi penerima manfaat. Ketersediaan mengikuti kapasitas, kuota, dan ketentuan program."},{"key":"section.faq.q5.q","group":"FAQ","label":"Pertanyaan 5","type":"text","default":"Bagaimana mengetahui biaya dan jadwal?"},{"key":"section.faq.q5.a","group":"FAQ","label":"Jawaban 5","type":"textarea","default":"Biaya dan jadwal dikonfirmasi setelah tim mengetahui fokus, bentuk layanan, metode, frekuensi, dan lokasi peserta."},{"key":"section.faq.q6.q","group":"FAQ","label":"Pertanyaan 6","type":"text","default":"Bagaimana cara mendaftar?"},{"key":"section.faq.q6.a","group":"FAQ","label":"Jawaban 6","type":"textarea","default":"Hubungi Tim Pendidikan melalui WhatsApp 0852-1234-4044 untuk konsultasi dan proses pendaftaran."},{"key":"cta.title","group":"Ajakan (CTA)","label":"Judul CTA","type":"text","default":"Siap memulai perjalanan Qur’ani?"},{"key":"cta.desc","group":"Ajakan (CTA)","label":"Deskripsi CTA","type":"textarea","default":"Konsultasikan kebutuhan belajar Anda bersama Tim Pendidikan Askar Kauny."},{"key":"cta.button","group":"Ajakan (CTA)","label":"Tombol CTA — teks","type":"text","default":"Daftar / Tanya Informasi ↗"},{"key":"cta.link","group":"Ajakan (CTA)","label":"Tombol CTA — tautan","type":"url","default":"cta.link"},{"key":"footer.desc","group":"Kontak & Footer","label":"Deskripsi footer","type":"textarea","default":"Layanan pembelajaran Al-Qur’an yang dapat dipilih sesuai kebutuhan, tahap kemampuan, dan kondisi peserta."},{"key":"footer.wa.label","group":"Kontak & Footer","label":"Tautan WhatsApp footer — teks","type":"text","default":"Chat Tim Pendidikan ↗"},{"key":"footer.wa.link","group":"Kontak & Footer","label":"Tautan WhatsApp footer — URL","type":"url","default":"footer.wa.link"},{"key":"footer.org","group":"Kontak & Footer","label":"Nama lembaga di footer","type":"text","default":"Askar Kauny Foundation"},{"key":"footer.copyright","group":"Kontak & Footer","label":"Teks hak cipta","type":"text","default":"© 2026 Askar Kauny · Kelas Layanan Pendidikan"},{"key":"footer.tagline","group":"Kontak & Footer","label":"Tagline footer","type":"text","default":"Menghafal Al-Qur’an Semudah Tersenyum"},{"key":"contact.wa.link","group":"Kontak & Footer","label":"Nomor WhatsApp — tautan dasar (https://wa.me/62...)","type":"url","default":"https://wa.me/6285212344044"},{"key":"section.hero.visible","group":"Tampil / Sembunyi","label":"Tampilkan Hero","type":"toggle","default":true},{"key":"section.layanan.visible","group":"Tampil / Sembunyi","label":"Tampilkan Layanan","type":"toggle","default":true},{"key":"section.metode.visible","group":"Tampil / Sembunyi","label":"Tampilkan Metode Kauny","type":"toggle","default":true},{"key":"section.program.visible","group":"Tampil / Sembunyi","label":"Tampilkan Program","type":"toggle","default":true},{"key":"section.pilih.visible","group":"Tampil / Sembunyi","label":"Tampilkan Pendaftaran","type":"toggle","default":true},{"key":"section.segmen.visible","group":"Tampil / Sembunyi","label":"Tampilkan Segmen","type":"toggle","default":true},{"key":"section.paket.visible","group":"Tampil / Sembunyi","label":"Tampilkan Paket & Harga","type":"toggle","default":true},{"key":"section.partnership.visible","group":"Tampil / Sembunyi","label":"Tampilkan Partnership","type":"toggle","default":true},{"key":"section.alur.visible","group":"Tampil / Sembunyi","label":"Tampilkan Alur Layanan","type":"toggle","default":true},{"key":"section.faq.visible","group":"Tampil / Sembunyi","label":"Tampilkan FAQ","type":"toggle","default":true},{"key":"section.cta.visible","group":"Tampil / Sembunyi","label":"Tampilkan Ajakan (CTA)","type":"toggle","default":true},{"key":"section.footer.visible","group":"Tampil / Sembunyi","label":"Tampilkan Kontak & Footer","type":"toggle","default":true},{"key":"section.guru.visible","group":"Tampil / Sembunyi","label":"Tampilkan Pengajar Askar Kauny","type":"toggle","default":false},{"key":"section.admin.visible","group":"Tampil / Sembunyi","label":"Tampilkan Panel admin lama","type":"toggle","default":false},{"key":"section.tentangKita.visible","group":"Tampil / Sembunyi","label":"Tampilkan Tentang Kita","type":"toggle","default":false}];
+  var GROUPS = [{"id": "hero", "name": "Hero", "note": "Judul utama, subjudul, tombol CTA, dan blok pilihan di bagian paling atas."}, {"id": "header", "name": "Header", "note": "Tombol di navigasi atas. Nomor WhatsApp diatur di bagian Kontak & Footer."}, {"id": "layanan", "name": "Layanan", "note": "Bagian “Satu Program, Empat Pilihan”."}, {"id": "metode-kauny", "name": "Metode Kauny", "note": "Bagian metode utama dan empat langkahnya."}, {"id": "program", "name": "Program", "note": "Empat kartu program pembelajaran."}, {"id": "pendaftaran", "name": "Pendaftaran", "note": "Bagian formulir pendaftaran dan konsultasi."}, {"id": "segmen", "name": "Segmen", "note": "Delapan kartu segmen peserta."}, {"id": "paket", "name": "Paket & Harga", "note": "Kartu kelas, deskripsi, harga, dan catatan harga."}, {"id": "partnership", "name": "Partnership", "note": "Tiga kartu kerja sama dan tautan WhatsApp masing-masing."}, {"id": "pengajar", "name": "Pengajar", "note": "Isi bagian Pengajar Askar Kauny (default tersembunyi; tampilkan lewat saklar di bagian Tampil / Sembunyi)."}, {"id": "alur", "name": "Alur Layanan", "note": "Delapan tahap alur layanan."}, {"id": "faq", "name": "FAQ", "note": "Enam pertanyaan umum beserta jawabannya."}, {"id": "cta", "name": "Ajakan (CTA)", "note": "Blok ajakan di atas footer."}, {"id": "kontak", "name": "Kontak & Footer", "note": "Nomor WhatsApp, tautan kontak, dan teks footer. Mengubah contact.wa.link akan memperbarui semua tautan WhatsApp di situs."}, {"id": "tampil", "name": "Tampil / Sembunyi", "note": "Saklar tampil/sembunyi tiap bagian situs. Pengajar Askar Kauny, Panel admin lama, dan Tentang Kita defaultnya tersembunyi."}];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var values = {}, baseline = {}, token = "", currentEmail = "";
+  var renderTimer = null;
+
+  // ---------- util ----------
+  function safeGet(k) { try { return sessionStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function safeSet(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+
+  function showMsg(el, text, type) {
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "msg" + (text ? " show " + (type || "info") : "");
+  }
+
+  function setSaveStatus(text, type) {
+    var el = $("saveStatus");
+    el.textContent = text;
+    el.className = "status" + (type ? " " + type : "");
+  }
+
+  function jsonHeaders(extra) {
+    var h = { "apikey": SB_KEY, "Content-Type": "application/json", "Accept": "application/json" };
+    for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+
+  function authHeaders(extra) {
+    var e = { "Authorization": "Bearer " + token };
+    for (var k in extra) e[k] = extra[k];
+    return jsonHeaders(e);
+  }
+
+  function normalizeValue(v) {
+    if (v && typeof v === "object" && !Array.isArray(v) && "v" in v) return v.v;
+    return v;
+  }
+
+  function diffKeys() {
+    var out = [];
+    for (var i = 0; i < FIELDS.length; i++) {
+      var k = FIELDS[i].key;
+      if (JSON.stringify(values[k]) !== JSON.stringify(baseline[k])) out.push(k);
+    }
+    return out;
+  }
+
+  function refreshDirty() {
+    var d = diffKeys().length;
+    var pill = $("countPill");
+    pill.textContent = d ? d + " perubahan belum disimpan" : "Semua perubahan tersimpan";
+    pill.className = "pill" + (d ? " dirty" : "");
+    $("saveBtn").disabled = d === 0;
+    $("resetBtn").disabled = d === 0;
+    // tandai field berubah
+    var nodes = document.querySelectorAll("[data-field-wrap]");
+    for (var i = 0; i < nodes.length; i++) {
+      var k = nodes[i].getAttribute("data-field-wrap");
+      var changed = JSON.stringify(values[k]) !== JSON.stringify(baseline[k]);
+      nodes[i].classList.toggle("changed", changed);
+    }
+  }
+
+  // ---------- auth ----------
+  function showLogin() {
+    $("appView").hidden = true;
+    $("loginView").hidden = false;
+  }
+
+  function showApp() {
+    $("loginView").hidden = true;
+    $("appView").hidden = false;
+    $("whoami").textContent = currentEmail ? ("Masuk sebagai " + currentEmail) : "Sudah masuk";
+  }
+
+  function logout(showNote) {
+    var t = token;
+    token = ""; currentEmail = "";
+    safeSet(TOKEN_KEY, ""); safeSet(EMAIL_KEY, "");
+    values = {}; baseline = {};
+    $("formArea").innerHTML = "";
+    showLogin();
+    $("loginPassword").value = "";
+    if (showNote) showMsg($("loginMsg"), showNote, "info");
+    else showMsg($("loginMsg"), "", "");
+    if (t) {
+      try {
+        fetch(SB_URL + "/auth/v1/logout", {
+          method: "POST",
+          headers: { "apikey": SB_KEY, "Authorization": "Bearer " + t }
+        }).catch(function () {});
+      } catch (e) {}
+    }
+  }
+
+  function handleLogin(ev) {
+    if (ev) ev.preventDefault();
+    var email = $("loginEmail").value.trim();
+    var pass = $("loginPassword").value;
+    if (!email || !pass) return;
+    var btn = $("loginBtn");
+    btn.disabled = true;
+    showMsg($("loginMsg"), "Memeriksa akun…", "info");
+    fetch(SB_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: jsonHeaders({}),
+      body: JSON.stringify({ email: email, password: pass })
+    })
+      .then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+      })
+      .then(function (res) {
+        btn.disabled = false;
+        if (!res.ok || !res.body || !res.body.access_token) {
+          var m = "Email atau password salah.";
+          if (res.body && res.body.error_description) m = "Gagal masuk: " + res.body.error_description;
+          else if (res.status === 429) m = "Terlalu banyak percobaan. Coba lagi beberapa saat.";
+          showMsg($("loginMsg"), m, "err");
+          return;
+        }
+        token = res.body.access_token;
+        currentEmail = (res.body.user && res.body.user.email) || email;
+        safeSet(TOKEN_KEY, token);
+        safeSet(EMAIL_KEY, currentEmail);
+        showMsg($("loginMsg"), "", "");
+        $("loginPassword").value = "";
+        showApp();
+        loadContent();
+      })
+      .catch(function () {
+        btn.disabled = false;
+        showMsg($("loginMsg"), "Tidak dapat terhubung ke Supabase. Periksa koneksi internet.", "err");
+      });
+  }
+
+  function validateSession() {
+    token = safeGet(TOKEN_KEY);
+    currentEmail = safeGet(EMAIL_KEY);
+    if (!token) { showLogin(); return; }
+    fetch(SB_URL + "/auth/v1/user", { headers: authHeaders({}) })
+      .then(function (r) {
+        if (!r.ok) throw new Error("expired");
+        return r.json();
+      })
+      .then(function (u) {
+        if (u && u.email) currentEmail = u.email;
+        showApp();
+        loadContent();
+      })
+      .catch(function () {
+        logout("Sesi berakhir. Silakan masuk lagi.");
+      });
+  }
+
+  // ---------- content ----------
+  function loadContent() {
+    $("formArea").innerHTML = '<div class="loading" id="loadingMsg">Memuat konten dari Supabase…</div>';
+    setSaveStatus("Memuat konten…", "");
+    fetch(SB_URL + "/rest/v1/site_content?select=key,value", {
+      headers: authHeaders({}),
+      cache: "no-store"
+    })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error("auth");
+        if (!r.ok) throw new Error("http");
+        return r.json();
+      })
+      .then(function (rows) {
+        values = {}; baseline = {};
+        for (var i = 0; i < FIELDS.length; i++) {
+          values[FIELDS[i].key] = FIELDS[i].default;
+        }
+        if (Array.isArray(rows)) {
+          for (var j = 0; j < rows.length; j++) {
+            var row = rows[j];
+            if (!row || typeof row.key !== "string") continue;
+            if (!(row.key in values)) continue;
+            var v = normalizeValue(row.value);
+            if (typeof v === "string" || typeof v === "boolean") values[row.key] = v;
+          }
+        }
+        baseline = {};
+        for (var k in values) baseline[k] = values[k];
+        renderForm();
+        setSaveStatus("Konten dimuat. Edit field lalu tekan Simpan.", "");
+      })
+      .catch(function (err) {
+        if (err && err.message === "auth") {
+          logout("Sesi berakhir atau tidak punya akses. Silakan masuk lagi.");
+          return;
+        }
+        $("formArea").innerHTML = '<div class="empty">Gagal memuat konten dari Supabase. Periksa koneksi lalu tekan <b>Muat ulang</b>.</div>';
+        setSaveStatus("Gagal memuat konten.", "err");
+      });
+  }
+
+  function saveContent() {
+    var keys = diffKeys();
+    if (!keys.length) { setSaveStatus("Tidak ada perubahan untuk disimpan.", ""); return; }
+    var rows = keys.map(function (k) { return { key: k, value: values[k] }; });
+    var btn = $("saveBtn");
+    btn.disabled = true;
+    setSaveStatus("Menyimpan " + rows.length + " field…", "");
+    fetch(SB_URL + "/rest/v1/site_content?on_conflict=key", {
+      method: "POST",
+      headers: authHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify(rows)
+    })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error("auth");
+        if (!r.ok) {
+          return r.text().then(function (t) { throw new Error(t || ("HTTP " + r.status)); });
+        }
+        return null;
+      })
+      .then(function () {
+        baseline = {};
+        for (var k in values) baseline[k] = values[k];
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        setSaveStatus("Berhasil disimpan (" + rows.length + " field) pukul " + hh + ":" + mm + ". Muat ulang situs untuk melihat perubahan.", "ok");
+        refreshDirty();
+      })
+      .catch(function (err) {
+        if (err && err.message === "auth") {
+          logout("Sesi berakhir. Silakan masuk lagi lalu simpan ulang.");
+          return;
+        }
+        setSaveStatus("Gagal menyimpan. Periksa koneksi/izin lalu coba lagi.", "err");
+        $("saveBtn").disabled = false;
+      });
+  }
+
+  // ---------- render ----------
+  function makeField(f) {
+    var wrap = document.createElement("div");
+    wrap.setAttribute("data-field-wrap", f.key);
+    if (f.type === "toggle") {
+      wrap.className = "field wide";
+      var row = document.createElement("div");
+      row.className = "switchRow";
+      var txt = document.createElement("div");
+      txt.className = "txt";
+      var b = document.createElement("b");
+      b.textContent = f.label;
+      var sp = document.createElement("span");
+      sp.textContent = f.key;
+      txt.appendChild(b); txt.appendChild(sp);
+      var lab = document.createElement("label");
+      lab.className = "switch";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = values[f.key] !== false;
+      cb.setAttribute("aria-label", f.label);
+      cb.addEventListener("change", function () {
+        values[f.key] = cb.checked;
+        refreshDirty();
+      });
+      var sl = document.createElement("span");
+      sl.className = "slider";
+      lab.appendChild(cb); lab.appendChild(sl);
+      row.appendChild(txt); row.appendChild(lab);
+      wrap.appendChild(row);
+      return wrap;
+    }
+    var wide = f.type === "textarea" || f.key.indexOf("desc") > -1 || f.key.indexOf(".a") > -1;
+    wrap.className = "field" + (wide ? " wide" : "");
+    var lbl = document.createElement("div");
+    lbl.className = "lbl";
+    var name = document.createElement("span");
+    name.textContent = f.label;
+    var key = document.createElement("span");
+    key.className = "key";
+    key.textContent = f.key;
+    lbl.appendChild(name); lbl.appendChild(key);
+    wrap.appendChild(lbl);
+    var input;
+    if (f.type === "textarea") {
+      input = document.createElement("textarea");
+      input.rows = 3;
+    } else {
+      input = document.createElement("input");
+      input.type = "text";
+      if (f.type === "url") input.spellcheck = false;
+    }
+    input.value = values[f.key] == null ? "" : String(values[f.key]);
+    input.setAttribute("aria-label", f.label);
+    input.addEventListener("input", function () {
+      values[f.key] = input.value;
+      refreshDirty();
+    });
+    wrap.appendChild(input);
+    if (f.type === "url") {
+      var hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent = "Tautan lengkap, mis. https://wa.me/62… atau #bagian";
+      wrap.appendChild(hint);
+    }
+    return wrap;
+  }
+
+  function renderForm() {
+    var q = ($("searchBox").value || "").trim().toLowerCase();
+    var area = $("formArea");
+    var nav = $("sideNav");
+    area.innerHTML = "";
+    nav.innerHTML = "";
+    var shown = 0;
+
+    GROUPS.forEach(function (g) {
+      var list = FIELDS.filter(function (f) {
+        if (f.group !== g.name) return false;
+        if (!q) return true;
+        return (f.label + " " + f.key + " " + f.group).toLowerCase().indexOf(q) > -1;
+      });
+      if (!list.length) return;
+      shown += list.length;
+
+      var navA = document.createElement("a");
+      navA.href = "#grp-" + g.id;
+      navA.textContent = g.name;
+      var cnt = document.createElement("span");
+      cnt.className = "count";
+      cnt.textContent = "(" + list.length + ")";
+      navA.appendChild(cnt);
+      nav.appendChild(navA);
+
+      var sec = document.createElement("section");
+      sec.className = "group";
+      sec.id = "grp-" + g.id;
+      var head = document.createElement("div");
+      head.className = "groupHead";
+      var h2 = document.createElement("h2");
+      h2.textContent = g.name;
+      var sm = document.createElement("small");
+      sm.textContent = list.length + " field";
+      head.appendChild(h2); head.appendChild(sm);
+      sec.appendChild(head);
+      var body = document.createElement("div");
+      body.className = "groupBody";
+      if (g.note) {
+        var note = document.createElement("p");
+        note.className = "note";
+        note.textContent = g.note;
+        body.appendChild(note);
+      }
+      list.forEach(function (f) { body.appendChild(makeField(f)); });
+      sec.appendChild(body);
+      area.appendChild(sec);
+    });
+
+    if (!shown) {
+      var empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "Tidak ada field yang cocok dengan pencarian \"" + $("searchBox").value + "\".";
+      area.appendChild(empty);
+    }
+    refreshDirty();
+  }
+
+  // ---------- events ----------
+  $("loginForm").addEventListener("submit", handleLogin);
+  $("logoutBtn").addEventListener("click", function () { logout("Anda sudah keluar."); });
+  $("reloadBtn").addEventListener("click", function () {
+    if (diffKeys().length && !window.confirm("Ada perubahan belum disimpan. Muat ulang dan buang perubahan?")) return;
+    loadContent();
+  });
+  $("resetBtn").addEventListener("click", function () {
+    if (!diffKeys().length) return;
+    values = {};
+    for (var k in baseline) values[k] = baseline[k];
+    renderForm();
+    setSaveStatus("Perubahan dibatalkan.", "");
+  });
+  $("saveBtn").addEventListener("click", saveContent);
+  $("searchBox").addEventListener("input", function () {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(renderForm, 120);
+  });
+  window.addEventListener("beforeunload", function (e) {
+    if (token && diffKeys().length) { e.preventDefault(); e.returnValue = ""; }
+  });
+
+  validateSession();
+})();
+</script>
+</body>
+</html>
