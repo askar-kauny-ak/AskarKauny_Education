@@ -1640,6 +1640,10 @@ function bukaProfil(id){
                   <option>Ingin mengetahui subsidi yang tersedia</option>
                 </select>
               </div>
+              <div class="field">
+                <label for="notesOther">Kebutuhan lainnya (tulis manual)</label>
+                <textarea id="notesOther" rows="3" placeholder="Tulis kebutuhan lain di sini, misalnya jadwal khusus, lokasi, atau pertanyaan tertentu"></textarea>
+              </div>
               <div class="summary" id="summary">
                 <b>Ringkasan pendaftaran Anda</b>Lengkapi biodata dan pilihan
                 pembelajaran untuk melihat ringkasan.
@@ -2656,7 +2660,7 @@ function bukaProfil(id){
       >✆</a
     >
     <script>
-      const ids = ["focus", "format", "mode", "scheme", "age", "freq", "notes"];
+      const ids = ["focus", "format", "mode", "scheme", "age", "freq", "notes", "notesOther"];
       function values() {
         return Object.fromEntries(
           ids.map((x) => [x, document.getElementById(x).value]),
@@ -2686,7 +2690,10 @@ function bukaProfil(id){
           " · " +
           v.freq +
           "<br>Catatan: " +
-          v.notes;
+          v.notes +
+          (v.notesOther && v.notesOther.trim()
+            ? " — " + v.notesOther.trim()
+            : "");
       }
       [
         ...ids,
@@ -2696,7 +2703,7 @@ function bukaProfil(id){
       ].forEach((x) =>
         document.getElementById(x).addEventListener("change", refresh),
       );
-      ["participantName", "participantAge"].forEach((x) =>
+      ["participantName", "participantAge", "notesOther"].forEach((x) =>
         document.getElementById(x).addEventListener("input", refresh),
       );
       function submitCombinedRegistration(event) {
@@ -2719,6 +2726,9 @@ function bukaProfil(id){
           Frekuensi: v.freq,
           "Catatan kebutuhan": v.notes,
         };
+        if (v.notesOther && v.notesOther.trim()) {
+          choices["Kebutuhan lainnya"] = v.notesOther.trim();
+        }
         const pLines = Object.entries(participant).map(
           ([k, val]) => "• *" + k + ":* " + val,
         );
