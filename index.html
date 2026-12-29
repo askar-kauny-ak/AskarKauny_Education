@@ -2732,13 +2732,23 @@ function bukaProfil(id){
           Frekuensi: v.freq,
           "Catatan kebutuhan": v.notes,
         };
-        const lines = Object.entries({ ...participant, ...choices }).map(
-          ([k, val]) => k + ": " + val,
+        const pLines = Object.entries(participant).map(
+          ([k, val]) => "• *" + k + ":* " + val,
+        );
+        const cLines = Object.entries(choices).map(
+          ([k, val]) => "• *" + k + ":* " + val,
         );
         const msg =
-          "Assalamu’alaikum Tim Pendidikan Askar Kauny. Saya ingin mendaftar/konsultasi dengan data berikut:\\n\\n" +
-          lines.join("\\n") +
-          "\\n\\nMohon dibantu konfirmasi guru, jadwal, biaya, dan proses selanjutnya. Terima kasih.";
+          "*PENDAFTARAN / KONSULTASI PROGRAM*\n" +
+          "_Askar Kauny School_\n\n" +
+          "Assalamu’alaikum Tim Pendidikan Askar Kauny.\n" +
+          "Saya ingin mendaftar/konsultasi dengan data berikut:\n\n" +
+          "*DATA PESERTA*\n" +
+          pLines.join("\n") +
+          "\n\n*KEBUTUHAN PROGRAM*\n" +
+          cLines.join("\n") +
+          "\n\nMohon dibantu konfirmasi guru, jadwal, biaya, dan proses selanjutnya.\n" +
+          "Terima kasih.";
         window.open(
           (window.AK_WA_BASE || "https://wa.me/6285212344044") + "?text=" + encodeURIComponent(msg),
           "_blank",
